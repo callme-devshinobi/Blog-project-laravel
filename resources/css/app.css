@@ -1566,29 +1566,50 @@ textarea.adm-input { min-height: 90px; resize: vertical; line-height: 1.6; }
 [data-theme="dark"] .adm-danger-box { border-color: rgba(220,38,38,.4); }
 
 /* ============================================================
-   24. SHARE BUTTONS
+   24. SHARE BUTTONS (round icon buttons)
 ============================================================ */
 .share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0; }
 .share-label { font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; margin-right: 4px; }
-.share-btn {
-  display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--card); color: var(--text);
-  font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
-  transition: border-color .2s, color .2s, transform .2s;
+
+.share-icon {
+  width: 40px; height: 40px; padding: 0; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 1px solid var(--border);
+  background: var(--card); color: var(--text-muted);
+  font: inherit; text-decoration: none; cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s, transform .2s;
 }
-.share-btn:hover { border-color: var(--indigo); color: var(--indigo); transform: translateY(-1px); }
+.share-icon svg { width: 18px; height: 18px; display: block; }
+.share-icon:hover { background: var(--indigo); border-color: transparent; color: #fff; transform: translateY(-2px); }
+
+.share-linkedin:hover { background: #0a66c2; }
+.share-x:hover        { background: #111827; }
+.share-facebook:hover { background: #1877f2; }
+.share-whatsapp:hover { background: #25d366; }
+.share-telegram:hover { background: #229ed9; }
+
+/* copy link: the chain turns into a green tick for a moment */
+.share-icon .ic-copy, .share-icon .ic-done { display: inline-flex; }
+.share-icon .ic-done { display: none; }
+.share-icon.is-copied { background: #16a34a; border-color: transparent; color: #fff; }
+.share-icon.is-copied .ic-copy { display: none; }
+.share-icon.is-copied .ic-done { display: inline-flex; }
+
 .share [hidden] { display: none; }
 
-.share-menu { position: relative; }
-.share-menu summary { list-style: none; cursor: pointer; }
+/* the small version (a Share icon that opens a row of icons) */
+.share-menu { position: relative; display: inline-block; }
+.share-menu summary { list-style: none; }
 .share-menu summary::-webkit-details-marker { display: none; }
 .share-pop {
-  position: absolute; z-index: 20; right: 0; top: calc(100% + 6px); min-width: 170px;
-  display: flex; flex-direction: column; padding: 6px;
-  background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-hover);
+  position: absolute; z-index: 20; right: 0; top: calc(100% + 8px);
+  display: flex; gap: 6px; padding: 8px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-hover);
 }
-.share-pop a, .share-pop button {
-  text-align: left; background: none; border: none; padding: 9px 12px; border-radius: 8px;
-  color: var(--text); font: inherit; font-size: 14px; cursor: pointer;
-}
-.share-pop a:hover, .share-pop button:hover { background: var(--indigo-soft); color: var(--indigo); }
+/* success message on the login and password pages */
+.auth-page .alert-ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+[data-theme="dark"] .auth-page .alert-ok { background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.35); color: #6ee7b7; }
+
+/* login, signup and password pages: the dark background fills all the space between header and footer */
+.site-content:has(> .auth-page) { display: flex; flex-direction: column; }
+.site-content > .auth-page { flex: 1 0 auto; }

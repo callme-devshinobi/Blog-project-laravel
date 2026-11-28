@@ -4,6 +4,9 @@
         <h1>Welcome back</h1>
         <p class="subtitle">Log in to write, comment and save articles.</p>
     
+        @if (session('status'))
+  <div class="alert alert-ok" role="status">{{ session('status') }}</div>
+@endif
         {{-- Error sent back by Laravel --}}
         @if ($errors->any())
           <div class="alert" role="alert">
@@ -37,7 +40,7 @@
             <label class="remember">
               <input type="checkbox" name="remember" id="remember"> Remember me
             </label>
-            <a href="#">Forgot password?</a>
+            <a href="{{ route('password.request') }}">Forgot password?</a>
           </div>
     
           <button type="submit" class="btn btn-primary">Log in →</button>

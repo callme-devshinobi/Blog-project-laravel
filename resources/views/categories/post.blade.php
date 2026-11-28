@@ -7,7 +7,7 @@
         <a href="/">Home</a><span class="sep">/</span>
         <a href="/show/{{ $post->category->slug }}">{{ $post->category->name }}</a><span class="sep">/</span>
         <span class="current">{{ $post['title'] }}</span>
-        <x-share-buttons :post="$post" />
+        
       </div>
       <span class="post-badge">{{ $post->category->name }}</span>
       <h1>{{ $post['title'] }}</h1>
@@ -22,6 +22,7 @@
         <span class="sep">·</span>
         <span class="meta-item">◷ {{ $post['read_time'] }} min read</span>
       </div>
+      <x-share-buttons :post="$post" />
     </div>
   </section>
 

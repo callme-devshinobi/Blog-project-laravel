@@ -10,6 +10,9 @@ use App\Models\Post;
 use App\Models\User;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Notifications\Messages\MailMessage;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -63,5 +66,24 @@ class AppServiceProvider extends ServiceProvider
 
         Post::deleted(fn (Post $p) =>
             ActivityLog::record('post.deleted', 'Post "' . $p->title . '" was deleted', $p));
+
+                    // the reset email, in your site's own words
+        ResetPassword::toMailUsing(function ($user, string $token) {
+            $url     = url(route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false));
+            $minutes = config('auth.passwords.' . config('auth.defaults.passwords') . '.expire');
+            $site    = config('devnotes.site.name');
+
+            return (new MailMessage)
+                ->subject('Reset your ' . $site . ' password')
+                ->greeting('Hi ' . $user->name . ',')
+                ->line('We got a request to reset the password for your ' . $site . ' account.')
+                ->action('Choose a new password', $url)
+                ->line('This link works for ' . $minutes . ' minutes.')
+                ->line('If you didn\'t ask for this, you can ignore this email. Your password stays the same.')
+                ->salutation('— ' . $site);
+        });
+
+        Event::listen(PasswordReset::class, fn (PasswordReset $e) =>
+            ActivityLog::record('auth.password_reset', $e->user->name . ' reset their password', $e->user));
     }
 }

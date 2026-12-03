@@ -22,6 +22,9 @@ use App\Http\Controllers\Admin\GeneralController as AdminGeneralController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\PagesController as AdminPagesController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\CommentModerationController;
+use App\Http\Controllers\Admin\CommentController as AdminCommentController;
 
 
 // ---------- Main site ----------
@@ -52,6 +55,7 @@ Route::prefix('@{blog:subdomain}')->group(function () {
     Route::get('/about',       [PublicBlogController::class, 'about'])->name('blog.about');
     Route::get('/contact',     [PublicBlogController::class, 'contact'])->name('blog.contact');
     Route::get('/search',      [PublicBlogController::class, 'search'])->name('blog.search');
+    Route::post('/post/{slug}/comments', [CommentController::class, 'store'])->middleware('throttle:6,1')->name('blog.comments.store');
 });
 
 // ---------- Auth ----------
@@ -104,6 +108,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/billing/paystack/card', [BillingController::class, 'paystackCard'])->name('billing.paystack.card');
         Route::post('/billing/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
         Route::post('/billing/resume', [BillingController::class, 'resume'])->name('billing.resume');
+
+        Route::get('/comments', [CommentModerationController::class, 'index'])->name('comments');
+        Route::put('/comments/settings', [CommentModerationController::class, 'settings'])->name('comments.settings');
+        Route::post('/comments/{comment}/approve', [CommentModerationController::class, 'approve'])->name('comments.approve');
+        Route::post('/comments/{comment}/spam', [CommentModerationController::class, 'spam'])->name('comments.spam');
+        Route::post('/comments/{comment}/reply', [CommentModerationController::class, 'reply'])->name('comments.reply');
+        Route::delete('/comments/{comment}', [CommentModerationController::class, 'destroy'])->name('comments.destroy');
 });
 Route::post('/webhooks/paystack', [PaystackWebhookController::class, 'handle'])->name('webhooks.paystack');
 
@@ -168,6 +179,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/pages/faq', [AdminPagesController::class, 'faq'])->name('pages.faq');
     Route::put('/pages/faq', [AdminPagesController::class, 'saveFaq'])->name('pages.faq.save');
     Route::delete('/pages/{page}', [AdminPagesController::class, 'reset'])->where('page', 'about|contact|faq')->name('pages.reset');
+
+    Route::get('/comments', [AdminCommentController::class, 'index'])->name('comments');
+    Route::delete('/comments-spam', [AdminCommentController::class, 'clearSpam'])->name('comments.clear');
+    Route::put('/comments-switch', [AdminCommentController::class, 'toggle'])->name('comments.toggle');
+    Route::post('/comments/{comment}/approve', [AdminCommentController::class, 'approve'])->name('comments.approve');
+    Route::post('/comments/{comment}/spam', [AdminCommentController::class, 'spam'])->name('comments.spam');
+    Route::delete('/comments/{comment}', [AdminCommentController::class, 'destroy'])->name('comments.destroy');
+    
 });
 
 // ---------- Used by the web server to decide which domains may get HTTPS certificates ----------

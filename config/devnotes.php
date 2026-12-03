@@ -43,6 +43,10 @@ return [
                 'page'   => '#f6f7fb',
             ],
         ],
+        
+        'comments' => [
+            'enabled' => true,
+        ],
 
             // ---------- Main About / Contact / FAQ text (editable in Admin, Pages) ----------
     'pages' => [

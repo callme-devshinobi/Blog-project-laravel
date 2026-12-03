@@ -127,4 +127,9 @@ public function scopeVisible($query)
     return $query->published()
         ->whereHas('blog', fn ($b) => $b->whereNull('suspended_at'));
 }
+
+public function comments()
+{
+    return $this->hasMany(Comment::class);
+}
 }

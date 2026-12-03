@@ -15,6 +15,9 @@ class SiteSettings
     /** Copy the saved values into the config, so views can use config('devnotes.site.*'). */
     public static function apply(): void
     {
+        if (PlanSettings::has('comments_enabled')) {
+            config(['devnotes.comments.enabled' => PlanSettings::get('comments_enabled') === '1']);
+        }
         $site = config('devnotes.site', []);
 
         $text = [

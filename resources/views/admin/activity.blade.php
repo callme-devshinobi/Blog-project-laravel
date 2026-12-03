@@ -18,6 +18,7 @@
     <option value="site"     @selected($type === 'site')>Site settings</option>
     <option value="category" @selected($type === 'category')>Categories</option>
     <option value="pages" @selected($type === 'pages')>Pages</option>
+    <option value="comment" @selected($type === 'comment')>Comments</option>
   </select>
         </form>
       </div>

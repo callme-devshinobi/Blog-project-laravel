@@ -7,7 +7,6 @@
         <a href="/">Home</a><span class="sep">/</span>
         <a href="/show/{{ $post->category->slug }}">{{ $post->category->name }}</a><span class="sep">/</span>
         <span class="current">{{ $post['title'] }}</span>
-        
       </div>
       <span class="post-badge">{{ $post->category->name }}</span>
       <h1>{{ $post['title'] }}</h1>
@@ -22,11 +21,10 @@
         <span class="sep">·</span>
         <span class="meta-item">◷ {{ $post['read_time'] }} min read</span>
       </div>
-      <x-share-buttons :post="$post" />
     </div>
   </section>
 
-  <!-- Layout -->
+  <!-- Layout: exactly two children, the article and the sidebar -->
   <div class="layout">
 
     <!-- Article -->
@@ -42,7 +40,7 @@
         <div class="article-body">
           {!! $post['body'] !!}
         </div>
-        <x-share-buttons :post="$post" />
+
         <!-- Tags -->
         <div class="post-foot">
           <div class="tags">
@@ -54,10 +52,10 @@
 
         <!-- Author box -->
         <div class="avatar">{{ $post->user->initials }}</div>
-<div>
-  <small>WRITTEN BY</small>
-  <h4>{{ $post->user->author_name }}</h4>
-</div>
+        <div>
+          <small>WRITTEN BY</small>
+          <h4>{{ $post->user->author_name }}</h4>
+        </div>
 
         <!-- Prev / Next -->
         <div class="post-nav">
@@ -76,6 +74,8 @@
           @endif
         </div>
       </div>
+
+      <x-comments :post="$post" />
     </article>
 
     <!-- Sidebar -->

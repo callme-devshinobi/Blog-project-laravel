@@ -48,6 +48,12 @@ return [
             'enabled' => true,
         ],
 
+        'seo' => [
+            'indexing' => true,
+            'google'   => null,
+            'bing'     => null,
+        ],
+
             // ---------- Main About / Contact / FAQ text (editable in Admin, Pages) ----------
     'pages' => [
 

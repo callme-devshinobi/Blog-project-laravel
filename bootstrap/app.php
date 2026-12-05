@@ -12,7 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(\App\Http\Middleware\ResolveCustomDomain::class);
-        $middleware->alias(['admin' => \App\Http\Middleware\EnsureAdmin::class]);
+        $middleware->alias([
+            'admin'   => \App\Http\Middleware\EnsureAdmin::class,
+            'noindex' => \App\Http\Middleware\NoIndex::class,
+        ]);
         $middleware->appendToGroup('web', \App\Http\Middleware\EnsureNotSuspended::class);
         $middleware->preventRequestForgery(except: ['webhooks/*']);
     })

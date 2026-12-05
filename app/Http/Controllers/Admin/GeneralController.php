@@ -18,6 +18,7 @@ class GeneralController extends Controller
             'heroUrl'       => SiteSettings::heroImageUrl(),
             'hasCustomHero' => PlanSettings::has('hero_image_path'),
             'defaults'      => SiteSettings::DEFAULT_COLORS,
+            'seoStatus'     => \App\Support\Seo::indexStatus(),
         ]);
     }
 
@@ -82,6 +83,46 @@ class GeneralController extends Controller
         ActivityLog::record('site.updated', 'An admin reset the site colors to the defaults');
 
         return back()->with('success', 'Colors are back to the defaults.');
+    }
+
+
+    public function updateSearch(Request $request)
+    {
+        $request->merge([
+            'seo_google' => $this->token($request->input('seo_google')),
+            'seo_bing'   => $this->token($request->input('seo_bing')),
+        ]);
+
+        $data = $request->validate([
+            'seo_indexing' => ['required', 'in:0,1'],
+            'seo_google'   => ['nullable', 'regex:/^[A-Za-z0-9_\-]{20,100}$/'],
+            'seo_bing'     => ['nullable', 'regex:/^[A-Za-z0-9]{20,64}$/'],
+        ], [
+            'seo_google.regex' => 'That doesn\'t look like a Google verification code. Paste the code, or the whole meta tag Google gives you.',
+            'seo_bing.regex'   => 'That doesn\'t look like a Bing verification code. Paste the code, or the whole meta tag Bing gives you.',
+        ]);
+
+        PlanSettings::set([
+            'seo_indexing' => $data['seo_indexing'],
+            'seo_google'   => (string) ($data['seo_google'] ?? ''),
+            'seo_bing'     => (string) ($data['seo_bing'] ?? ''),
+        ]);
+
+        ActivityLog::record('site.updated', 'An admin changed the search engine settings');
+
+        return back()->with('success', 'Search engine settings saved.');
+    }
+
+    /** Accepts a bare code, or a whole <meta> tag, and returns just the code. */
+    private function token(?string $value): ?string
+    {
+        $value = trim((string) $value);
+
+        if (preg_match('/content=["\']([^"\']+)["\']/i', $value, $match)) {
+            $value = $match[1];
+        }
+
+        return $value === '' ? null : $value;
     }
 
     public function updateHero(Request $request)

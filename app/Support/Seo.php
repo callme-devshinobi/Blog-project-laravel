@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Blog;
+use App\Models\Category;
 use App\Models\Post;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -23,17 +24,30 @@ class Seo
         request()->attributes->remove('seo_resolved');
     }
 
-    /** A post page: cover image, title, excerpt, author and dates. */
+    /** A post page: cover image, title, excerpt, author, dates and breadcrumbs. */
     public static function article(Post $post): void
     {
         $post->loadMissing(['blog.user', 'user', 'category']);
 
+        $blog = $post->blog;
         $tags = is_array($post->tags) ? $post->tags : (json_decode((string) $post->tags, true) ?: []);
+
+        $crumbs = [];
+
+        if ($blog) {
+            $crumbs[] = ['name' => $blog->title, 'url' => $blog->public_base];
+
+            if ($post->category) {
+                $crumbs[] = ['name' => $post->category->name, 'url' => $blog->public_base . '/show/' . $post->category->slug];
+            }
+
+            $crumbs[] = ['name' => $post->title, 'url' => $post->share_url];
+        }
 
         static::set([
             'type'        => 'article',
             'title'       => $post->title,
-            'page_title'  => $post->title . ' — ' . ($post->blog?->title ?? config('devnotes.site.name')),
+            'page_title'  => $post->title . ' — ' . ($blog?->title ?? config('devnotes.site.name')),
             'description' => $post->excerpt ?: strip_tags((string) $post->body),
             'url'         => $post->share_url,
             'image'       => static::postImage($post),
@@ -42,24 +56,41 @@ class Seo
             'section'     => $post->category?->name,
             'tags'        => $tags,
             'author'      => $post->user?->name,
+            'robots'      => 'index, follow, max-image-preview:large',
+            'breadcrumbs' => $crumbs,
         ]);
     }
 
-    /** A blog's pages (home, posts, about...). */
+    /** A blog's pages: the author's photo is the preview picture. Titles come from the page type. */
     public static function blog(Blog $blog): void
     {
-        $site   = config('devnotes.site.name');
         $avatar = $blog->user?->avatar_url;
 
         static::set([
-            'type'        => 'website',
-            'title'       => $blog->title,
-            'page_title'  => $blog->title . ' — on ' . $site,
-            'description' => $blog->bio ?: $blog->title . ', a blog on ' . $site,
-            'image'       => $avatar
+            'image' => $avatar
                 ? ['url' => static::absolute($avatar), 'alt' => (string) $blog->user->name]
                 : static::siteImage(),
         ]);
+    }
+
+    // ---------- may search engines come in? ----------
+
+    public static function indexStatus(): array
+    {
+        if (! config('devnotes.seo.indexing', true)) {
+            return ['on' => false, 'reason' => 'Search engines are switched off in the setting below.'];
+        }
+
+        if (! app()->environment('production')) {
+            return ['on' => false, 'reason' => 'APP_ENV is "' . app()->environment() . '", not "production". On your live server, set APP_ENV=production in the .env file.'];
+        }
+
+        return ['on' => true, 'reason' => null];
+    }
+
+    public static function indexable(): bool
+    {
+        return static::indexStatus()['on'];
     }
 
     // ---------- what the layout reads ----------
@@ -71,7 +102,8 @@ class Seo
 
     public static function tags(): string
     {
-        $m = static::resolved();
+        $m    = static::resolved();
+        $blog = static::currentBlog();
 
         $tag = fn (string $attr, string $name, ?string $value) => ($value !== null && $value !== '')
             ? '<meta ' . $attr . '="' . $name . '" content="' . e($value) . '">'
@@ -80,15 +112,28 @@ class Seo
         $img    = $m['image'];
         $hasImg = ! empty($img['url']);
 
+        // search engines: keep out of unfinished sites, follow the page's own rule otherwise
+        $robots = ! static::indexable() ? 'noindex, nofollow' : ($m['robots'] ?? null);
+
+        $feedUrl = ($blog ? $blog->public_base : rtrim(url('/'), '/')) . '/feed.xml';
+
         $lines = [
             '<meta name="description" content="' . e($m['description']) . '">',
+            $tag('name', 'robots', $robots),
             '<link rel="canonical" href="' . e($m['url']) . '">',
+            '<link rel="alternate" type="application/rss+xml" title="' . e(($blog ? $blog->title : $m['site']) . ' — RSS feed') . '" href="' . e($feedUrl) . '">',
             $tag('property', 'og:site_name', $m['site']),
             $tag('property', 'og:type', $m['type']),
             $tag('property', 'og:title', $m['title']),
             $tag('property', 'og:description', $m['description']),
             $tag('property', 'og:url', $m['url']),
         ];
+
+        // the site owner's proof of ownership for Google and Bing (main site only)
+        if (! $blog) {
+            $lines[] = $tag('name', 'google-site-verification', config('devnotes.seo.google'));
+            $lines[] = $tag('name', 'msvalidate.01', config('devnotes.seo.bing'));
+        }
 
         if ($hasImg) {
             $lines[] = $tag('property', 'og:image', $img['url']);
@@ -133,13 +178,11 @@ class Seo
 
         $blog = static::currentBlog();
         $site = (string) config('devnotes.site.name');
+        $page = max(1, (int) request()->query('page', 1));
 
-        $defaults = [
+        $defaults = array_merge([
             'type'        => 'website',
             'site'        => $site,
-            'title'       => $blog ? $blog->title : $site,
-            'page_title'  => $blog ? $blog->title . ' — on ' . $site : $site . ' — ' . config('devnotes.site.hero_title'),
-            'description' => $blog ? ($blog->bio ?: $blog->title . ', a blog on ' . $site) : config('devnotes.site.hero_desc'),
             'url'         => static::currentUrl(),
             'image'       => static::siteImage(),
             'published'   => null,
@@ -147,9 +190,17 @@ class Seo
             'section'     => null,
             'tags'        => [],
             'author'      => null,
-        ];
+            'robots'      => null,
+            'breadcrumbs' => [],
+        ], static::pageDefaults(static::pageKind(), $blog, $site));
 
         $m = array_merge($defaults, static::bag());
+
+        // page 2, 3... of a list get their own title
+        if ($page > 1 && $m['type'] !== 'article') {
+            $m['title']      .= ' — Page ' . $page;
+            $m['page_title'] .= ' — Page ' . $page;
+        }
 
         $m['title']       = Str::limit(trim((string) $m['title']), 110, '…');
         $m['description'] = (string) Str::of(strip_tags((string) $m['description']))->squish()->limit(200, '…');
@@ -161,6 +212,85 @@ class Seo
         request()->attributes->set('seo_resolved', $m);
 
         return $m;
+    }
+
+    /** Which kind of page is this? Works on the main site, on /@name/... and on custom domains. */
+    private static function pageKind(): string
+    {
+        $path = trim(request()->path(), '/');
+        $path = preg_replace('~^@[^/]+/?~', '', $path);
+
+        return match (true) {
+            $path === ''                    => 'home',
+            $path === 'posts'               => 'posts',
+            $path === 'categories'          => 'categories',
+            Str::startsWith($path, 'show/') => 'category',
+            Str::startsWith($path, 'post/') => 'post',
+            $path === 'about'               => 'about',
+            $path === 'contact'             => 'contact',
+            $path === 'search'              => 'search',
+            $path === 'blogs'               => 'blogs',
+            default                         => 'other',
+        };
+    }
+
+    /** A different title and description for each kind of page. */
+    private static function pageDefaults(string $kind, ?Blog $blog, string $site): array
+    {
+        $where = $blog ? $blog->title : $site;
+        $tail  = ' — ' . $where;
+        $q     = Str::limit(trim((string) request()->query('q', '')), 80, '');
+
+        $make = fn (string $title, string $description, array $extra = []) => array_merge([
+            'title'       => $title . $tail,
+            'page_title'  => $title . $tail,
+            'description' => $description,
+        ], $extra);
+
+        switch ($kind) {
+            case 'posts':
+                return $make('All posts', $blog
+                    ? "Every post published on {$where}, newest first."
+                    : "Browse every tutorial, guide and insight published on {$site}, newest first.");
+
+            case 'categories':
+                return $make('Categories', $blog
+                    ? "Browse the topics {$where} writes about."
+                    : "Browse every topic covered on {$site}.");
+
+            case 'category':
+                $cat  = Category::where('slug', (string) request()->route('slug'))->first(['name', 'description']);
+                $name = $cat?->name ?? 'Category';
+
+                return $make($name . ' posts', $cat?->description ?: "All {$name} posts on {$where}, newest first.");
+
+            case 'about':
+                if ($blog) {
+                    return $make('About', $blog->bio ?: "Learn more about {$where} and who writes it.");
+                }
+
+                return $make('About', SiteContent::about()['intro'] ?? "Learn more about {$site}.");
+
+            case 'contact':
+                if ($blog) {
+                    $owner = $blog->user?->name ?? 'the author';
+
+                    return $make('Contact', "Get in touch with {$owner}, the writer of {$where}.");
+                }
+
+                return $make('Contact', SiteContent::contact()['intro'] ?? "Get in touch with {$site}.");
+
+            case 'search':
+                return $make($q !== '' ? "Search results for “{$q}”" : 'Search', "Search the posts on {$where}.", ['robots' => 'noindex, follow']);
+
+            case 'blogs':
+                return $make('Blogs', "Browse the blogs written on {$site}, each by its own author.");
+        }
+
+        // the home page
+        return $blog
+            ? ['title' => $blog->title, 'page_title' => $blog->title . ' — on ' . $site, 'description' => $blog->bio ?: $blog->title . ', a blog on ' . $site]
+            : ['title' => $site, 'page_title' => $site . ' — ' . config('devnotes.site.hero_title'), 'description' => config('devnotes.site.hero_desc')];
     }
 
     private static function currentBlog(): ?Blog
@@ -177,11 +307,15 @@ class Seo
         // on a custom domain the request is rewritten to /@name/..., so rebuild the real address
         if ($blog && app()->bound('customDomainBlog')) {
             $path = '/' . ltrim(Str::after('/' . request()->path(), '/@' . $blog->subdomain), '/');
-
-            return $blog->public_base . ($path === '/' ? '' : $path);
+            $url  = $blog->public_base . ($path === '/' ? '' : $path);
+        } else {
+            $url = url()->current();
         }
 
-        return url()->current();
+        // page 2, 3... of a list are their own pages, not copies of page 1
+        $page = (int) request()->query('page', 1);
+
+        return $page > 1 ? $url . '?page=' . $page : $url;
     }
 
     private static function postImage(Post $post): array
@@ -256,13 +390,21 @@ class Seo
         });
     }
 
+    private static function jsonScript(array $data): string
+    {
+        // the JSON flags make sure nothing in a post can close the script tag early
+        return "\n  " . '<script type="application/ld+json">'
+            . json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP)
+            . '</script>';
+    }
+
     private static function jsonLd(array $m): string
     {
         if ($m['type'] !== 'article') {
             return '';
         }
 
-        $data = array_filter([
+        $out = static::jsonScript(array_filter([
             '@context'         => 'https://schema.org',
             '@type'            => 'BlogPosting',
             'headline'         => Str::limit($m['title'], 110, ''),
@@ -275,11 +417,21 @@ class Seo
             'keywords'         => $m['tags'] ? implode(', ', (array) $m['tags']) : null,
             'author'           => ! empty($m['author']) ? ['@type' => 'Person', 'name' => $m['author']] : null,
             'publisher'        => ['@type' => 'Organization', 'name' => $m['site']],
-        ]);
+        ]));
 
-        // the JSON flags make sure nothing in a post can close the script tag early
-        return "\n  " . '<script type="application/ld+json">'
-            . json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP)
-            . '</script>';
+        if (count($m['breadcrumbs']) >= 2) {
+            $out .= static::jsonScript([
+                '@context'        => 'https://schema.org',
+                '@type'           => 'BreadcrumbList',
+                'itemListElement' => collect($m['breadcrumbs'])->values()->map(fn ($c, $i) => [
+                    '@type'    => 'ListItem',
+                    'position' => $i + 1,
+                    'name'     => $c['name'],
+                    'item'     => $c['url'],
+                ])->all(),
+            ]);
+        }
+
+        return $out;
     }
 }

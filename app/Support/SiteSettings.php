@@ -18,6 +18,21 @@ class SiteSettings
         if (PlanSettings::has('comments_enabled')) {
             config(['devnotes.comments.enabled' => PlanSettings::get('comments_enabled') === '1']);
         }
+
+        $seo = config('devnotes.seo', []);
+
+        if (PlanSettings::has('seo_indexing')) {
+            $seo['indexing'] = PlanSettings::get('seo_indexing') === '1';
+        }
+
+        foreach (['google' => 'seo_google', 'bing' => 'seo_bing'] as $name => $settingKey) {
+            if ($value = PlanSettings::get($settingKey)) {
+                $seo[$name] = $value;
+            }
+        }
+
+        config(['devnotes.seo' => $seo]);
+        
         $site = config('devnotes.site', []);
 
         $text = [
@@ -42,6 +57,8 @@ class SiteSettings
                 $site['colors'][$name] = $value;
             }
         }
+
+        
 
         config(['devnotes.site' => $site]);
     }

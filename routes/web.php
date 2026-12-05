@@ -25,6 +25,7 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentModerationController;
 use App\Http\Controllers\Admin\CommentController as AdminCommentController;
+use App\Http\Controllers\SeoFilesController;
 
 
 // ---------- Main site ----------
@@ -33,7 +34,10 @@ Route::get('/posts', [BlogController::class, 'allPosts']);
 Route::get('/categories', [BlogController::class, 'categoryIndex']);
 Route::get('/show/{slug}', [BlogController::class, 'categoryShow']);
 Route::get('/post/{id}', [BlogController::class, 'showPost']);
-Route::get('/search', [BlogController::class, 'search'])->name('search');
+Route::get('/search', [BlogController::class, 'search'])->middleware('noindex:noindex,follow')->name('search');
+    Route::get('/robots.txt', [SeoFilesController::class, 'robots'])->name('robots');
+    Route::get('/sitemap.xml', [SeoFilesController::class, 'sitemap'])->name('sitemap');
+    Route::get('/feed.xml', [SeoFilesController::class, 'feed'])->name('feed');
 
 Route::get('/about', function () {
     return view('about');
@@ -54,12 +58,15 @@ Route::prefix('@{blog:subdomain}')->group(function () {
     Route::get('/post/{slug}', [PublicBlogController::class, 'post'])->name('blog.post');
     Route::get('/about',       [PublicBlogController::class, 'about'])->name('blog.about');
     Route::get('/contact',     [PublicBlogController::class, 'contact'])->name('blog.contact');
-    Route::get('/search',      [PublicBlogController::class, 'search'])->name('blog.search');
+    Route::get('/search', [PublicBlogController::class, 'search'])->middleware('noindex:noindex,follow')->name('blog.search');
+    Route::get('/robots.txt', [SeoFilesController::class, 'blogRobots'])->name('blog.robots');
+    Route::get('/sitemap.xml', [SeoFilesController::class, 'blogSitemap'])->name('blog.sitemap');
+    Route::get('/feed.xml', [SeoFilesController::class, 'blogFeed'])->name('blog.feed');
     Route::post('/post/{slug}/comments', [CommentController::class, 'store'])->middleware('throttle:6,1')->name('blog.comments.store');
 });
 
 // ---------- Auth ----------
-Route::middleware('guest')->group(function () {
+Route::middleware(['guest', 'noindex'])->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -74,7 +81,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // ---------- Dashboard (logged-in users only) ----------
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'noindex'])->group(function () { 
     Route::get('/dashboard', [BlogController::class, 'dashboard'])->name('dashboard');
     Route::get('/posts/create', [BlogController::class, 'create'])->name('posts.create');
     Route::post('/posts', [BlogController::class, 'store'])->name('posts.store');
@@ -119,7 +126,7 @@ Route::middleware('auth')->group(function () {
 Route::post('/webhooks/paystack', [PaystackWebhookController::class, 'handle'])->name('webhooks.paystack');
 
 // ---------- Admin area ----------
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'admin', 'noindex'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/activity', [ActivityController::class, 'index'])->name('activity');
 
@@ -179,6 +186,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/pages/faq', [AdminPagesController::class, 'faq'])->name('pages.faq');
     Route::put('/pages/faq', [AdminPagesController::class, 'saveFaq'])->name('pages.faq.save');
     Route::delete('/pages/{page}', [AdminPagesController::class, 'reset'])->where('page', 'about|contact|faq')->name('pages.reset');
+
+
+    Route::put('/general/search', [AdminGeneralController::class, 'updateSearch'])->name('general.search');
 
     Route::get('/comments', [AdminCommentController::class, 'index'])->name('comments');
     Route::delete('/comments-spam', [AdminCommentController::class, 'clearSpam'])->name('comments.clear');

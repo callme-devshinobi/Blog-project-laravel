@@ -136,6 +136,47 @@
             <button type="submit" class="adm-btn adm-btn-primary">Save hero</button>
           </form>
         </section>
+
+              {{-- Search engines --}}
+      <section class="db-panel" style="margin-top:24px;">
+        <div class="db-panel-head"><h3><span class="db-p-icon">🔎</span> Search engines</h3></div>
+
+        <form method="POST" action="{{ route('admin.general.search') }}" class="adm-actions">
+          @csrf
+          @method('PUT')
+
+          @if ($seoStatus['on'])
+            <div class="adm-alert adm-ok" style="margin:0;">✓ Search engines are allowed to list this site.</div>
+          @else
+            <div class="adm-banner" style="margin:0;"><b>Search engines are kept out right now.</b> {{ $seoStatus['reason'] }}</div>
+          @endif
+
+          <div>
+            <label class="adm-label" for="seo_indexing">Let search engines list the site</label>
+            @php $idx = (string) old('seo_indexing', config('devnotes.seo.indexing', true) ? '1' : '0'); @endphp
+            <select id="seo_indexing" name="seo_indexing" class="adm-input">
+              <option value="1" @selected($idx === '1')>Yes</option>
+              <option value="0" @selected($idx === '0')>No, keep the whole site out of search results</option>
+            </select>
+            <p>This also needs <b>APP_ENV=production</b> in the .env file on your live server. It stops test copies of the site from being listed by accident.</p>
+          </div>
+
+          <div>
+            <label class="adm-label" for="seo_google">Google Search Console verification</label>
+            <input type="text" id="seo_google" name="seo_google" class="adm-input" maxlength="300"
+                   value="{{ old('seo_google', config('devnotes.seo.google')) }}" placeholder="Paste the code, or the whole meta tag">
+          </div>
+
+          <div>
+            <label class="adm-label" for="seo_bing">Bing Webmaster verification</label>
+            <input type="text" id="seo_bing" name="seo_bing" class="adm-input" maxlength="300"
+                   value="{{ old('seo_bing', config('devnotes.seo.bing')) }}" placeholder="Paste the code, or the whole meta tag">
+          </div>
+
+          <p>Sitemap: <b>{{ url('/sitemap.xml') }}</b>. Submit it in Search Console once the site is live.</p>
+          <button type="submit" class="adm-btn adm-btn-primary">Save</button>
+        </form>
+      </section>
   
       </div>
   

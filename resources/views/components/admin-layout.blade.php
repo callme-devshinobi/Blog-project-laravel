@@ -19,6 +19,7 @@
             <a href="{{ route('admin.general') }}" class="db-link {{ request()->routeIs('admin.general*') ? 'active' : '' }}"><span class="db-link-icon">🎨</span> General settings</a>
             <a href="{{ route('admin.categories') }}" class="db-link {{ request()->routeIs('admin.categories*') ? 'active' : '' }}"><span class="db-link-icon">🗂️</span> Categories settings</a>
             <a href="{{ route('admin.comments') }}" class="db-link {{ request()->routeIs('admin.comments*') ? 'active' : '' }}"><span class="db-link-icon">💬</span> Comments</a>
+            <a href="{{ route('admin.themes.index') }}" class="db-link {{ request()->routeIs('admin.themes.*') ? 'active' : '' }}"><span class="db-link-icon">🖌️</span> Themes</a>
             <a href="{{ route('admin.pages') }}" class="db-link {{ request()->routeIs('admin.pages*') ? 'active' : '' }}"><span class="db-link-icon">📝</span> Pages</a>
             <a href="{{ url('/') }}" class="db-link"><span class="db-link-icon">↩️</span> Back to site</a>
             </nav>

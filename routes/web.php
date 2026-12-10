@@ -26,8 +26,14 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentModerationController;
 use App\Http\Controllers\Admin\CommentController as AdminCommentController;
 use App\Http\Controllers\SeoFilesController;
+use App\Http\Controllers\AppearanceController;
+use App\Http\Controllers\ThemeAssetController;
+use App\Http\Controllers\Admin\ThemeController as AdminThemeController;
+use App\Http\Controllers\InstallController;
 
-
+Route::get('/theme-assets/{slug}/{path}', [ThemeAssetController::class, 'show'])
+    ->where('path', '.+')
+    ->name('theme.asset');
 // ---------- Main site ----------
 Route::get('/', [BlogController::class, 'home']);
 Route::get('/posts', [BlogController::class, 'allPosts']);
@@ -122,7 +128,11 @@ Route::middleware(['auth', 'noindex'])->group(function () {
         Route::post('/comments/{comment}/spam', [CommentModerationController::class, 'spam'])->name('comments.spam');
         Route::post('/comments/{comment}/reply', [CommentModerationController::class, 'reply'])->name('comments.reply');
         Route::delete('/comments/{comment}', [CommentModerationController::class, 'destroy'])->name('comments.destroy');
-});
+
+        Route::get('/dashboard/appearance', [AppearanceController::class, 'index'])->name('appearance.index');
+        Route::post('/dashboard/appearance', [AppearanceController::class, 'update'])->name('appearance.update');
+
+    });
 Route::post('/webhooks/paystack', [PaystackWebhookController::class, 'handle'])->name('webhooks.paystack');
 
 // ---------- Admin area ----------
@@ -197,6 +207,17 @@ Route::middleware(['auth', 'admin', 'noindex'])->prefix('admin')->name('admin.')
     Route::post('/comments/{comment}/spam', [AdminCommentController::class, 'spam'])->name('comments.spam');
     Route::delete('/comments/{comment}', [AdminCommentController::class, 'destroy'])->name('comments.destroy');
     
+
+    Route::get('themes', [AdminThemeController::class, 'index'])->name('themes.index');
+    Route::post('themes', [AdminThemeController::class, 'store'])->name('themes.store');
+    Route::patch('themes/{theme}', [AdminThemeController::class, 'update'])->name('themes.update');
+    Route::delete('themes/{theme}', [AdminThemeController::class, 'destroy'])->name('themes.destroy');
+});
+
+Route::prefix('install')->group(function () {
+    Route::get('/', [InstallController::class, 'requirements']);
+    Route::get('/setup', [InstallController::class, 'form']);
+    Route::post('/setup', [InstallController::class, 'run'])->middleware('throttle:10,1');
 });
 
 // ---------- Used by the web server to decide which domains may get HTTPS certificates ----------

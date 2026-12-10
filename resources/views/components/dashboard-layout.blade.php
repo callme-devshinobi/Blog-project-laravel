@@ -19,6 +19,7 @@
               <span class="db-link-icon">💬</span> Comments
               @if ($pendingComments)<span class="adm-badge adm-badge-susp" style="margin:0 0 0 auto;">{{ $pendingComments }}</span>@endif
             </a>
+            <a href="{{ route('appearance.index') }}" class="db-link {{ request()->routeIs('appearance.*') ? 'active' : '' }}"><span class="db-link-icon">🎨</span> Themes</a>
             @if (auth()->user()->blog)
   <a href="{{ route('blog.show', auth()->user()->blog) }}" class="db-link" target="_blank">
     <span class="db-link-icon">🌐</span> My Blog

@@ -43,7 +43,7 @@
               <span class="badge">{{ $category['name'] }}</span>
             </div>
             <div class="row-body">
-              <h3><a href="/post/{{ $post['id'] }}">{{ $post['title'] }}</a></h3>
+              <h3><a href="{{ $post->url }}">{{ $post['title'] }}</a></h3>
               <p class="excerpt">{{ $post['excerpt'] }}</p>
               <div class="card-meta">
                 <span class="author"><span class="avatar">{{ $post->user->initials }}</span> {{ $post->user->author_name }}</span>

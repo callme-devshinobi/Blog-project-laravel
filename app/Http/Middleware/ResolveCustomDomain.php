@@ -11,6 +11,12 @@ class ResolveCustomDomain
 {
     public function handle(Request $request, Closure $next)
     {
+
+
+        if (! \App\Support\Installer::installed()) {
+            return $next($request);
+        }
+
         $host = strtolower($request->getHost());
 
         // DevNotes' own addresses behave as normal
@@ -39,7 +45,7 @@ abort_if(! $blog || ! $blog->user?->hasPro(), 404);
 
         // only the public pages are served on a custom domain
         // (logging in and the dashboard stay on the main site)
-        $isPublic = in_array($path, ['/', '/posts', '/categories', '/about', '/contact', '/search', '/robots.txt', '/sitemap.xml', '/feed.xml'], true)|| Str::startsWith($path, ['/show/', '/post/']);
+        $isPublic = in_array($path, ['/', '/posts', '/categories', '/about', '/contact', '/search', '/robots.txt', '/sitemap.xml', '/feed.xml','theme-assets'], true)|| Str::startsWith($path, ['/show/', '/post/']);
 
         abort_unless($isPublic, 404);
 

@@ -1689,3 +1689,13 @@ textarea.adm-input { min-height: 90px; resize: vertical; line-height: 1.6; }
   .cm-reply { margin-left: 24px; }
   .cm-row { grid-template-columns: 1fr; }
 }
+@media (max-width: 768px) {
+  .header-inner { gap: 8px; }
+  .logo { min-width: 0; font-size: 1.05rem; }
+  .header-actions { gap: 4px; margin-left: auto; flex: none; }
+  .header-actions .icon-btn { display: inline-flex !important; width: 36px; height: 36px; }
+  .header-actions .user-name { max-width: 56px; }
+}
+@media (max-width: 420px) {
+  .header-actions .user-name { display: none; }
+}

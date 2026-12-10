@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="{{ asset('main.css') }}">
   @vite('resources/css/app.css')
   {!! \App\Support\SiteSettings::css() !!}
+  {!! \App\Support\ThemeManager::tag($currentBlog ?? null) !!}
   <style>
     /* Sticky footer: the page content stretches, so the footer always sits at the bottom */
     html { height: 100%; }

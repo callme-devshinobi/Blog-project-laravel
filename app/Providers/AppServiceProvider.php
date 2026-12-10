@@ -29,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (! \App\Support\Installer::installed()) {
+            return;
+        }
         // Load the plan and Paystack settings saved in the admin panel (they override .env)
         \App\Support\PlanSettings::apply();
         \App\Support\SiteSettings::apply();

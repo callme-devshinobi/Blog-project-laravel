@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->appendToGroup('web', \App\Http\Middleware\EnsureNotSuspended::class);
         $middleware->preventRequestForgery(except: ['webhooks/*']);
+        $middleware->web(prepend: [
+            \App\Http\Middleware\EnsureInstalled::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

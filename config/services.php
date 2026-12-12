@@ -39,5 +39,17 @@ return [
         'secret'    => env('PAYSTACK_SECRET_KEY'),
         'plan_code' => env('PAYSTACK_PLAN_CODE'),
     ],
+    
+    'paypal' => [
+    'enabled'    => env('PAYPAL_ENABLED', false),
+    'mode'       => env('PAYPAL_MODE', 'sandbox'),   // sandbox | live
+    'client_id'  => env('PAYPAL_CLIENT_ID'),
+    'secret'     => env('PAYPAL_SECRET'),
+    'webhook_id' => env('PAYPAL_WEBHOOK_ID'),
+    'price'      => env('PAYPAL_PRICE', 5),
+    'currency'   => env('PAYPAL_CURRENCY', 'USD'),
+    'months'     => env('PAYPAL_MONTHS', 1),
+    'redirect'   => env('PAYPAL_REDIRECT', '/billing'),
+],
 
 ];

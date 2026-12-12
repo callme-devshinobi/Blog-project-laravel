@@ -150,9 +150,18 @@
               </div>
             </form>
           @endif
+
+          
         </section>
+        <section class="db-panel" style="margin-top:24px;">
+          
+          @include('admin._paypal-settings')
+
+        </section>
+        
   
       </div>
+      
   
       {{-- RIGHT: status and tools --}}
       <aside class="db-right">

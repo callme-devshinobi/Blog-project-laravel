@@ -30,6 +30,9 @@ use App\Http\Controllers\AppearanceController;
 use App\Http\Controllers\ThemeAssetController;
 use App\Http\Controllers\Admin\ThemeController as AdminThemeController;
 use App\Http\Controllers\InstallController;
+use App\Http\Controllers\PaypalController;
+use App\Http\Controllers\PaypalWebhookController;
+use App\Http\Controllers\Admin\PaypalSettingsController;
 
 Route::get('/theme-assets/{slug}/{path}', [ThemeAssetController::class, 'show'])
     ->where('path', '.+')
@@ -122,6 +125,11 @@ Route::middleware(['auth', 'noindex'])->group(function () {
         Route::post('/billing/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
         Route::post('/billing/resume', [BillingController::class, 'resume'])->name('billing.resume');
 
+        Route::post('/billing/paypal/checkout', [PaypalController::class, 'checkout'])->name('billing.paypal.checkout');
+        Route::get('/billing/paypal/complete', [PaypalController::class, 'complete'])->name('billing.paypal.complete');
+        Route::get('/billing/paypal/cancel', [PaypalController::class, 'cancel'])->name('billing.paypal.cancel');
+
+
         Route::get('/comments', [CommentModerationController::class, 'index'])->name('comments');
         Route::put('/comments/settings', [CommentModerationController::class, 'settings'])->name('comments.settings');
         Route::post('/comments/{comment}/approve', [CommentModerationController::class, 'approve'])->name('comments.approve');
@@ -133,8 +141,8 @@ Route::middleware(['auth', 'noindex'])->group(function () {
         Route::post('/dashboard/appearance', [AppearanceController::class, 'update'])->name('appearance.update');
 
     });
-Route::post('/webhooks/paystack', [PaystackWebhookController::class, 'handle'])->name('webhooks.paystack');
-
+        Route::post('/webhooks/paystack', [PaystackWebhookController::class, 'handle'])->name('webhooks.paystack');
+        Route::post('/webhooks/paypal', PaypalWebhookController::class);
 // ---------- Admin area ----------
 Route::middleware(['auth', 'admin', 'noindex'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
@@ -212,6 +220,10 @@ Route::middleware(['auth', 'admin', 'noindex'])->prefix('admin')->name('admin.')
     Route::post('themes', [AdminThemeController::class, 'store'])->name('themes.store');
     Route::patch('themes/{theme}', [AdminThemeController::class, 'update'])->name('themes.update');
     Route::delete('themes/{theme}', [AdminThemeController::class, 'destroy'])->name('themes.destroy');
+
+    Route::get('paypal', [PaypalSettingsController::class, 'edit'])->name('paypal.edit');
+    Route::post('paypal', [PaypalSettingsController::class, 'update'])->name('paypal.update');
+    Route::post('paypal/test', [PaypalSettingsController::class, 'test'])->name('paypal.test');
 });
 
 Route::prefix('install')->group(function () {

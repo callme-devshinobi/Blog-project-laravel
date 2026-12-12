@@ -20,9 +20,7 @@
     </style>
 
     <div class="pp-wrap">
-        @if (session('success'))<div class="pp-alert pp-ok">{{ session('success') }}</div>@endif
-        @if (session('error'))<div class="pp-alert pp-err">{{ session('error') }}</div>@endif
-        @if ($errors->any())<div class="pp-alert pp-err">{{ $errors->first() }}</div>@endif
+  
 
         <form method="POST" action="{{ route('admin.paypal.update') }}" class="pp-box">
             @csrf
@@ -70,10 +68,12 @@
             <button class="pp-btn" type="submit">Save settings</button>
         </form>
 
-        <form method="POST" action="{{ route('admin.paypal.test') }}" class="pp-box">
-            @csrf
-            <h2>Test connection</h2>
-            <p class="pp-muted" style="margin-bottom:12px">Save first, then check that PayPal accepts your keys. Nothing is charged.</p>
-            <button class="pp-btn alt" type="submit">Test PayPal connection</button>
-        </form>
-    </div>
+        
+    
+    <form method="POST" action="{{ route('admin.paypal.test') }}" class="pp-box">
+        @csrf
+        <h2>Test connection</h2>
+        <p class="pp-muted" style="margin-bottom:12px">Save first, then check that PayPal accepts your keys. Nothing is charged.</p>
+        <button class="pp-btn alt" type="submit">Test PayPal connection</button>
+    </form>
+</div>

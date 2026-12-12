@@ -35,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
         // Load the plan and Paystack settings saved in the admin panel (they override .env)
         \App\Support\PlanSettings::apply();
         \App\Support\SiteSettings::apply();
+        \App\Support\MailSettings::apply();
+        \App\Support\PaypalSettings::apply();
         // ---------- Shared view data ----------
         View::composer('*', function ($view) {
             $onCustomDomain = app()->bound('customDomainBlog');

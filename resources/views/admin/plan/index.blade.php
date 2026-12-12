@@ -153,11 +153,11 @@
 
           
         </section>
-        <section class="db-panel" style="margin-top:24px;">
-          
-          @include('admin._paypal-settings')
+        
+          <section style="margin-top:24px;"> @include('admin._paypal-settings')</section>
+         
 
-        </section>
+        
         
   
       </div>

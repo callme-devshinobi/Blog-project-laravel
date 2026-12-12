@@ -71,6 +71,12 @@
           </div>
         @endunless
 
+        <div class="form-card">
+          <h2>Send {{ $owner->name }} a message</h2>
+          <p>Fields marked <i style="color:#dc2626">*</i> are required.</p>
+          @include('partials.contact-form', ['note' => 'Your message goes straight to ' . $owner->name . '.'])
+        </div>
+
         <div class="info-card">
           <div class="info-icon">✎</div>
           <div>
@@ -148,36 +154,7 @@
           <div class="form-card">
             <h2>{{ $c['form_heading'] }}</h2>
             <p>Fields marked <i style="color:#dc2626">*</i> are required.</p>
-            <form action="#" method="POST">
-              <div class="form-row">
-                <div class="field">
-                  <label for="name">Name <i>*</i></label>
-                  <input type="text" id="name" name="name" placeholder="Your name" required />
-                </div>
-                <div class="field">
-                  <label for="email">Email <i>*</i></label>
-                  <input type="email" id="email" name="email" placeholder="you@example.com" required />
-                </div>
-              </div>
-              <div class="field">
-                <label for="subject">Subject</label>
-                <select id="subject" name="subject">
-                  <option value="general">General enquiry</option>
-                  <option value="topic">Suggest a topic</option>
-                  <option value="collab">Collaboration / sponsorship</option>
-                  <option value="feedback">Feedback on an article</option>
-                  <option value="bug">Report a code issue</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="message">Message <i>*</i></label>
-                <textarea id="message" name="message" placeholder="Write your message here…" required></textarea>
-              </div>
-              <div class="form-footer">
-                <small>{{ $c['form_note'] }}</small>
-                <button type="submit" class="btn-send">Send message →</button>
-              </div>
-            </form>
+            @include('partials.contact-form', ['note' => $c['form_note']])
           </div>
         @endif
 

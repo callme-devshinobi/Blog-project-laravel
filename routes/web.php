@@ -33,6 +33,7 @@ use App\Http\Controllers\InstallController;
 use App\Http\Controllers\PaypalController;
 use App\Http\Controllers\PaypalWebhookController;
 use App\Http\Controllers\Admin\PaypalSettingsController;
+use App\Http\Controllers\Admin\MailSettingsController;
 
 Route::get('/theme-assets/{slug}/{path}', [ThemeAssetController::class, 'show'])
     ->where('path', '.+')
@@ -224,6 +225,10 @@ Route::middleware(['auth', 'admin', 'noindex'])->prefix('admin')->name('admin.')
     Route::get('paypal', [PaypalSettingsController::class, 'edit'])->name('paypal.edit');
     Route::post('paypal', [PaypalSettingsController::class, 'update'])->name('paypal.update');
     Route::post('paypal/test', [PaypalSettingsController::class, 'test'])->name('paypal.test');
+
+    Route::get('email', [MailSettingsController::class, 'edit'])->name('email.edit');
+    Route::post('email', [MailSettingsController::class, 'update'])->name('email.update');
+    Route::post('email/test', [MailSettingsController::class, 'test'])->name('email.test');
 });
 
 Route::prefix('install')->group(function () {

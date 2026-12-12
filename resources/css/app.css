@@ -1699,3 +1699,52 @@ textarea.adm-input { min-height: 90px; resize: vertical; line-height: 1.6; }
 @media (max-width: 420px) {
   .header-actions .user-name { display: none; }
 }
+/* ---------- Mobile polish ---------- */
+@media (max-width: 768px) {
+  /* dashboard welcome card: remove the person-with-laptop emoji */
+  .db-person { display: none; }
+
+  /* footer: space between page content and the logo */
+  .site-footer .footer-inner { padding-top: 44px; padding-bottom: 32px; }
+}
+
+@media (max-width: 640px) {
+  /* About page stats: full-width rectangles stacked vertically */
+  .stats { grid-template-columns: 1fr; gap: 12px; }
+  .stats > * { min-width: 0; }
+  .stat {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 18px 20px; text-align: left;
+  }
+  .stat b { font-size: 26px; flex: none; }
+  .stat span { text-align: right; }
+}
+
+/* ---------- Dashboard: sidebar stays visible while scrolling ---------- */
+@media (min-width: 861px) {
+  .dashboard-page .db-shell { align-items: flex-start; }
+  .dashboard-page .db-side {
+    position: sticky;
+    top: 68px;                      /* height of the site header */
+    height: calc(100vh - 68px);
+    overflow-y: auto;
+    align-self: flex-start;
+  }
+}
+/* on phones the menu is a slide-in drawer, so keep its button reachable instead */
+@media (max-width: 860px) {
+  .dashboard-page .db-topbar {
+    position: sticky; top: 68px; z-index: 90;
+    background: var(--bg-light);
+    padding: 12px 0; margin-bottom: 16px;
+  }
+}
+
+/* ---------- Landing page spacing on phones ---------- */
+@media (max-width: 520px) {
+  /* hero: space under the nav and above the image's bottom edge */
+  .hero .hero-grid { padding-top: 48px; padding-bottom: 48px; }
+
+  /* gap between "Latest Posts" content, the sidebar widgets and the footer */
+  .container.content-grid { padding-top: 40px; padding-bottom: 56px; }
+}

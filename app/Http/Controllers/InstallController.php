@@ -98,9 +98,7 @@ class InstallController extends Controller
             return $fail('Setting up the database tables failed: ' . $this->cleanMessage($e->getMessage()));
         }
 
-
-
-                // default categories (safe to re-run; uses firstOrCreate)
+        // default categories (safe to re-run; uses firstOrCreate)
         try {
             Artisan::call('db:seed', ['--class' => 'Database\\Seeders\\DefaultCategoriesSeeder', '--database' => 'install', '--force' => true]);
         } catch (\Throwable $e) {
@@ -243,7 +241,7 @@ class InstallController extends Controller
             'collation' => 'utf8mb4_unicode_ci',
             'prefix'    => '',
             'strict'    => true,
-            'engine'    => null,
+            'engine'    => 'InnoDB',
             'options'   => [\PDO::ATTR_TIMEOUT => 8],
         ];
     }
